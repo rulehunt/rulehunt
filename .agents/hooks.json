@@ -1,0 +1,21 @@
+{
+  "loom-guards": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../.loom/hooks/guard-agy-bridge.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "../.loom/hooks/guard-agy-bridge.sh"
+      }
+    ]
+  }
+}

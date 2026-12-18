@@ -7,8 +7,6 @@
       "Bash(npx:*)",
       "Bash(cargo:*)",
       "Bash(node:*)",
-      "Bash(./scripts/**:*)",
-      "Bash(./.loom/scripts/**:*)",
       "Bash(tmux:*)",
       "Bash(lsof:*)",
       "Bash(cat:*)",
@@ -62,7 +60,9 @@
       "Read(/tmp/**)",
       "Read(/private/tmp/**)",
       "Edit(/tmp/**)",
-      "Edit(/private/tmp/**)"
+      "Edit(/private/tmp/**)",
+      "Bash(./scripts/*)",
+      "Bash(./.loom/scripts/*)"
     ],
     "deny": [
       "Bash(osascript:*)",
@@ -78,11 +78,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.loom/hooks/guard-destructive.sh\""
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PreToolUse guard-destructive.sh; G=$W/.loom/hooks/guard-destructive.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-destructive.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-destructive.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; [ \"${LOOM_GUARD_WIRING_FAILOPEN:-0}\" = \"1\" ] && exit 0; printf %s \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",\\\"permissionDecisionReason\\\":\\\"Loom hook guard-destructive.sh is not installed in this workspace (no .loom/hooks/hook-wiring.sh and no .loom/hooks/guard-destructive.sh), but this workspace has a .loom/hooks/ entry, so it carries per-repo hook copies and expects this one.${J:+ .loom/hooks is a DANGLING SYMLINK whose target is missing: $J -- restore that install or re-run scripts/install-loom.sh.} A missing guard is a broken install, not an opt-out, and this session runs without permission prompts. Repair: re-run scripts/install-loom.sh (or .loom/scripts/check-guards-installed.sh), then restart Claude Code. Set LOOM_GUARD_WIRING_FAILOPEN=1 in the environment to downgrade this deny to a warning.\\\"}}\"; exit 0'"
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.loom/hooks/guard-loom-workflow.sh\""
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PreToolUse guard-loom-workflow.sh; G=$W/.loom/hooks/guard-loom-workflow.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-loom-workflow.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-loom-workflow.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; [ \"${LOOM_GUARD_WIRING_FAILOPEN:-0}\" = \"1\" ] && exit 0; printf %s \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",\\\"permissionDecisionReason\\\":\\\"Loom hook guard-loom-workflow.sh is not installed in this workspace (no .loom/hooks/hook-wiring.sh and no .loom/hooks/guard-loom-workflow.sh), but this workspace has a .loom/hooks/ entry, so it carries per-repo hook copies and expects this one.${J:+ .loom/hooks is a DANGLING SYMLINK whose target is missing: $J -- restore that install or re-run scripts/install-loom.sh.} A missing guard is a broken install, not an opt-out, and this session runs without permission prompts. Repair: re-run scripts/install-loom.sh (or .loom/scripts/check-guards-installed.sh), then restart Claude Code. Set LOOM_GUARD_WIRING_FAILOPEN=1 in the environment to downgrade this deny to a warning.\\\"}}\"; exit 0'"
           }
         ]
       },
@@ -91,7 +91,25 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.loom/hooks/guard-worktree-paths.sh\""
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PreToolUse guard-worktree-paths.sh; G=$W/.loom/hooks/guard-worktree-paths.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-worktree-paths.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-worktree-paths.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; [ \"${LOOM_GUARD_WIRING_FAILOPEN:-0}\" = \"1\" ] && exit 0; printf %s \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",\\\"permissionDecisionReason\\\":\\\"Loom hook guard-worktree-paths.sh is not installed in this workspace (no .loom/hooks/hook-wiring.sh and no .loom/hooks/guard-worktree-paths.sh), but this workspace has a .loom/hooks/ entry, so it carries per-repo hook copies and expects this one.${J:+ .loom/hooks is a DANGLING SYMLINK whose target is missing: $J -- restore that install or re-run scripts/install-loom.sh.} A missing guard is a broken install, not an opt-out, and this session runs without permission prompts. Repair: re-run scripts/install-loom.sh (or .loom/scripts/check-guards-installed.sh), then restart Claude Code. Set LOOM_GUARD_WIRING_FAILOPEN=1 in the environment to downgrade this deny to a warning.\\\"}}\"; exit 0'"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__loom__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PreToolUse guard-mcp-tools.sh; G=$W/.loom/hooks/guard-mcp-tools.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-mcp-tools.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-mcp-tools.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; [ \"${LOOM_GUARD_WIRING_FAILOPEN:-0}\" = \"1\" ] && exit 0; printf %s \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",\\\"permissionDecisionReason\\\":\\\"Loom hook guard-mcp-tools.sh is not installed in this workspace (no .loom/hooks/hook-wiring.sh and no .loom/hooks/guard-mcp-tools.sh), but this workspace has a .loom/hooks/ entry, so it carries per-repo hook copies and expects this one.${J:+ .loom/hooks is a DANGLING SYMLINK whose target is missing: $J -- restore that install or re-run scripts/install-loom.sh.} A missing guard is a broken install, not an opt-out, and this session runs without permission prompts. Repair: re-run scripts/install-loom.sh (or .loom/scripts/check-guards-installed.sh), then restart Claude Code. Set LOOM_GUARD_WIRING_FAILOPEN=1 in the environment to downgrade this deny to a warning.\\\"}}\"; exit 0'"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'export LOOM_GUARD_WIRING_FAILOPEN=1; P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PreToolUse roll-pause.sh; G=$W/.loom/hooks/roll-pause.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: roll-pause.sh is not installed in this Loom workspace ($W/.loom/hooks/roll-pause.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; [ \"${LOOM_GUARD_WIRING_FAILOPEN:-0}\" = \"1\" ] && exit 0; printf %s \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",\\\"permissionDecisionReason\\\":\\\"Loom hook roll-pause.sh is not installed in this workspace (no .loom/hooks/hook-wiring.sh and no .loom/hooks/roll-pause.sh), but this workspace has a .loom/hooks/ entry, so it carries per-repo hook copies and expects this one.${J:+ .loom/hooks is a DANGLING SYMLINK whose target is missing: $J -- restore that install or re-run scripts/install-loom.sh.} A missing guard is a broken install, not an opt-out, and this session runs without permission prompts. Repair: re-run scripts/install-loom.sh (or .loom/scripts/check-guards-installed.sh), then restart Claude Code. Set LOOM_GUARD_WIRING_FAILOPEN=1 in the environment to downgrade this deny to a warning.\\\"}}\"; exit 0'"
           }
         ]
       }
@@ -102,11 +120,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.loom/hooks/skill-router.sh\""
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" UserPromptSubmit skill-router.sh; G=$W/.loom/hooks/skill-router.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: skill-router.sh is not installed in this Loom workspace ($W/.loom/hooks/skill-router.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.loom/hooks/methodology-inject.sh\""
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" UserPromptSubmit methodology-inject.sh; G=$W/.loom/hooks/methodology-inject.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: methodology-inject.sh is not installed in this Loom workspace ($W/.loom/hooks/methodology-inject.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
           }
         ]
       }
@@ -117,7 +135,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.loom/hooks/guard-background-subagents.sh\""
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" Stop guard-background-subagents.sh; G=$W/.loom/hooks/guard-background-subagents.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-background-subagents.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-background-subagents.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" Stop guard-uncommitted-work.sh; G=$W/.loom/hooks/guard-uncommitted-work.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-uncommitted-work.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-uncommitted-work.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
           }
         ]
       }
@@ -138,6 +160,49 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/.claude/skills/repo/hooks/session-start-handoff.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" SessionStart gh-front-env.sh; G=$W/.loom/hooks/gh-front-env.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: gh-front-env.sh is not installed in this Loom workspace ($W/.loom/hooks/gh-front-env.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PostToolUse roll-pause.sh; G=$W/.loom/hooks/roll-pause.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: roll-pause.sh is not installed in this Loom workspace ($W/.loom/hooks/roll-pause.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" PostToolUseFailure roll-pause.sh; G=$W/.loom/hooks/roll-pause.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: roll-pause.sh is not installed in this Loom workspace ($W/.loom/hooks/roll-pause.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'P=${CLAUDE_PROJECT_DIR:-$PWD}; R=$(CDPATH=; cd -- \"$P\" 2>/dev/null && D=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n \"$D\" ] && cd -- \"$D/..\" 2>/dev/null && pwd); W=${R:-$P}; L=$W/.loom/hooks/hook-wiring.sh; [ -r \"$L\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$L\" SubagentStop guard-uncommitted-work.sh; G=$W/.loom/hooks/guard-uncommitted-work.sh; [ -x \"$G\" ] && LOOM_PROJECT_ROOT=$W exec \"$G\"; [ -r \"$G\" ] && LOOM_PROJECT_ROOT=$W exec bash \"$G\"; [ -d \"$W/.loom/hooks\" ] || [ -L \"$W/.loom/hooks\" ] || exit 0; T=\"\"; J=\"\"; if [ -L \"$W/.loom/hooks\" ] && ! [ -d \"$W/.loom/hooks\" ]; then T=$(readlink -n \"$W/.loom/hooks\" 2>/dev/null; printf .); T=${T%.}; J=${T//\\\\/\\\\\\\\}; J=${J//\\\"/\\\\\\\"}; for c in 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f; do printf -v C \"\\\\x$c\"; J=${J//\"$C\"/\\\\u00$c}; done; fi; echo \"[loom] BROKEN GUARD INSTALL: guard-uncommitted-work.sh is not installed in this Loom workspace ($W/.loom/hooks/guard-uncommitted-work.sh)${T:+; .loom/hooks is a DANGLING SYMLINK whose target is missing: $T}; re-run scripts/install-loom.sh.\" >&2; exit 0'"
           }
         ]
       }
