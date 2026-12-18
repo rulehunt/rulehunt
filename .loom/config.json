@@ -1,6 +1,5 @@
 {
   "version": "2",
-  "offlineMode": false,
   "forge": {
     "type": "auto",
     "gitea": {
@@ -8,6 +7,21 @@
       "known_hosts": []
     }
   },
+  "terminals": [
+    {
+      "id": "terminal-1",
+      "name": "Curator",
+      "role": "claude-code-worker",
+      "roleConfig": {
+        "workerType": "claude",
+        "roleFile": "curator.md",
+        "targetInterval": 300000,
+        "intervalPrompt": "Find unlabeled issues and enhance with implementation details"
+      },
+      "theme": "ocean"
+    }
+  ],
+  "offlineMode": false,
   "runtimes": {
     "default": "claude"
   },
@@ -59,19 +73,5 @@
       "enhancement",
       "documentation"
     ]
-  },
-  "terminals": [
-    {
-      "id": "terminal-1",
-      "name": "Curator",
-      "role": "claude-code-worker",
-      "roleConfig": {
-        "workerType": "claude",
-        "roleFile": "curator.md",
-        "targetInterval": 300000,
-        "intervalPrompt": "Find unlabeled issues and enhance with implementation details"
-      },
-      "theme": "ocean"
-    }
-  ]
+  }
 }
